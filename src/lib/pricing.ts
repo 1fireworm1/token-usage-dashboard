@@ -52,11 +52,18 @@ export const RATES: Record<string, Rate> = {
   'gpt-5.6-sol': openai(5, 30),
   'gpt-5.6-terra': openai(2, 12),
   'gpt-5.6-luna': openai(0.2, 1.2),
+  'gpt-5.5': openai(5, 30),
+  'gpt-5.4': openai(2.5, 15),
+  'gpt-5.2': openai(1.75, 14),
+  'gpt-5.1': openai(1.25, 10),
+  'gpt-5-codex': openai(1.25, 10),
   'gpt-5': openai(1.25, 10),
   'gpt-5-mini': openai(0.25, 2),
   'gpt-5-nano': openai(0.05, 0.4),
   'gpt-4.1': openai(2, 8),
   'gpt-4o': openai(2.5, 10),
+  'gpt-4o-mini': openai(0.15, 0.6),
+  'gemini-3-pro-preview': openai(2, 12),
   'gemini-3-pro': openai(2, 12),
   'gemini-2.5-pro': openai(1.25, 10),
   'gemini-2.5-flash': openai(0.3, 2.5)
@@ -68,8 +75,13 @@ export function rateFor(model: string, overrides: Record<string, Rate> = {}): Ra
   if (table[model]) return table[model];
   const name = model.includes('/') ? model.slice(model.indexOf('/') + 1) : model;
   if (table[name]) return table[name];
+  // only a date or a tag is the same model, a mini or a newer version isn't
   const match = Object.keys(table)
-    .filter((key) => name.startsWith(key) && /^[-@:.]/.test(name.slice(key.length)))
+    .filter(
+      (key) =>
+        name.startsWith(key) &&
+        /^(-(\d{8}|\d{4}-\d{2}-\d{2})(?=$|[@:])|[@:])/.test(name.slice(key.length))
+    )
     .sort((a, b) => b.length - a.length)[0];
   return match ? table[match] : null;
 }
